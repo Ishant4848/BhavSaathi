@@ -3,73 +3,582 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BhavSaathi — Sell, buy and rate vendors</title>
+<title>BhavSaathi — Sell smarter. Earn with confidence.</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="logo">Bhav<b>Saathi</b></div>
-<nav id="nav"><a href="#home">Home</a><a href="#mandi">Best mandi</a><a href="#vendors">Vendors</a><a href="#trends">Price trends</a></nav></header>
-<main>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div id="cursorGlow" aria-hidden="true"></div>
 
-<section id="home">
-<div class="hero"><h1>Sell for more. Buy from people you can trust.</h1><p>Compare what you actually take home at each mandi, then call a local vendor that other farmers have already rated.</p></div>
-<h2>What do you want to do today?</h2>
-<div class="choice">
-<button class="opt" id="optSell"><h3>🌾 Sell my crop</h3><span>See which mandi pays the most after transport and fees, and find buyers near you.</span></button>
-<button class="opt" id="optBuy"><h3>🧺 Buy crops or seed</h3><span>Find vendors in your area who sell, with ratings from other farmers.</span></button>
+<header>
+<div class="hdr-in">
+<a href="#home" class="logo"><span class="logo-mark">B</span>Bhav<span>Saathi</span></a>
+<button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
+<nav id="nav">
+<a href="#home" data-i="nav_home">Home</a>
+<a href="#mandi" data-i="nav_mandi">Compare Mandis</a>
+<a href="#pool" data-i="nav_pool">Collective Selling</a>
+<a href="#vendors" data-i="nav_vendors">Buyers</a>
+<a href="#trends" data-i="nav_trends">Trends</a>
+<a href="#guide" data-i="nav_guide">How It Works</a>
+<a href="#saathi" data-i="nav_ai">Saathi AI</a>
+</nav>
+<div class="hctrl">
+<select id="uiLang" aria-label="Language"><option value="en">EN</option><option value="mr">मराठी</option><option value="hi">हिन्दी</option></select>
+<span id="authNavOut" style="display:inline-flex;gap:8px;align-items:center">
+<a href="#login" class="btn sm alt" data-i="nav_login">Login</a>
+<a href="#signup" class="btn sm" data-i="nav_signup">Sign Up</a>
+</span>
+<span id="authNavIn" hidden style="display:none;gap:8px;align-items:center">
+<span class="pill" id="authUserPill" style="margin:0"></span>
+<button type="button" class="btn sm alt" id="logoutBtn" data-i="nav_logout">Logout</button>
+</span>
 </div>
-<div class="panel"><h3>Quick start</h3>
-<form id="quick" class="row"><div><label for="qCrop">Crop</label><select id="qCrop" class="crop"></select></div>
-<div><label for="qQty">Quantity (quintals)</label><input id="qQty" type="number" min="1" max="5000" value="20" required></div>
-<div><label for="qPlace">Your village or district</label><input id="qPlace" value="Mulshi" required></div>
-<div style="align-self:end"><button class="btn" style="width:100%" id="qGo">Continue</button></div></form></div>
-<p class="note">Prices on this site are simulated for demonstration. Confirm real prices and charges before you sell. We never ask for Aadhaar or bank details.</p>
+</div>
+</header>
+
+<main>
+<section id="home">
+<div class="hero">
+<div class="hero-grid">
+<div>
+<div class="hero-tag" data-i="hero_tag">PS 04: MandiLens · Market Intelligence &amp; Collective Selling</div>
+<h1 data-i="hero_t">Sell smarter. Earn with confidence.</h1>
+<p data-i="hero_p">Compare nearby mandi prices after transport, handling, commission, and deductions—and join collective selling lots to lower logistics costs and reach trusted buyers.</p>
+<div class="hero-acts">
+<a href="#mandi" class="btn" data-i="cta_mandi">Compare Mandi Prices</a>
+<a href="#pool" class="btn alt" data-i="cta_pool">Explore Collective Selling</a>
+<a href="#signup" class="btn alt" data-i="nav_signup">Sign Up</a>
+</div>
+<div class="hero-metrics">
+<div class="hero-metric"><b>12</b><span data-i="hm_1">Supported crops</span></div>
+<div class="hero-metric"><b>6</b><span data-i="hm_2">Maharashtra mandis</span></div>
+<div class="hero-metric"><b>EN / MR / HI</b><span data-i="hm_3">Farmer languages</span></div>
+<div class="hero-metric"><b>₹0</b><span data-i="hm_4">Farmer platform fee</span></div>
+</div>
+</div>
+<div class="preview-card" id="heroPreview"></div>
+</div>
+</div>
+
+<div class="choice">
+<button class="opt" id="optSell"><h3 data-i="sell_t">Sell my crop</h3><span data-i="sell_p">Compare net earnings per quintal across mandis, pool loads, and connect with farmer-rated buyers.</span></button>
+<button class="opt" id="optBuy"><h3 data-i="buy_t">Buy crops or seed</h3><span data-i="buy_p">Browse local sellers with transparent ratings, review counts, and experience tags from farmers.</span></button>
+</div>
+
+<div class="panel glass">
+<div class="sub-kicker" data-i="quick_t">Quick Start Estimator</div>
+<form id="quick" class="row">
+<div><label for="qCrop" data-i="lbl_crop">Crop</label><select id="qCrop" class="crop"></select></div>
+<div><label for="qGrade" data-i="lbl_grade">Grade</label><select id="qGrade"><option value="A" data-i="grade_a">Grade A (FAQ / Best)</option><option value="B" selected data-i="grade_b">Grade B (Standard)</option><option value="C" data-i="grade_c">Grade C (Mixed)</option></select></div>
+<div><label for="qQty" data-i="lbl_qty">Quantity (quintals)</label><input id="qQty" type="number" min="1" max="5000" value="20" required></div>
+<div><label for="qPlace" data-i="lbl_place">Village / pickup point</label><input id="qPlace" value="Mulshi" required></div>
+<div style="align-self:end"><button class="btn" style="width:100%" id="qGo" data-i="btn_go">Continue</button></div>
+</form>
+</div>
+
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div>
+<div class="sub-kicker" data-i="crops_k">Supported Crops (12)</div>
+<h2 data-i="crops_t" style="margin-bottom:4px">Select a crop to compare mandi earnings</h2>
+</div>
+<span class="mut" data-i="crops_sub">Tap any crop card to update your estimator</span>
+</div>
+<div id="cropShowcase" class="crop-grid"></div>
+</div>
+
+<div class="row" id="homeSnap" style="margin-bottom:18px"></div>
+
+<div style="margin:24px 0 12px">
+<div class="sub-kicker" data-i="feat_k">Core Platform Capabilities</div>
+<h2 data-i="feat_t">Everything needed before your crop leaves the village</h2>
+</div>
+<div class="bento-grid">
+<div class="bento-card">
+<div class="bento-ico">⚖️</div>
+<h3 data-i="ft_1_t">Net-Earnings Calculator</h3>
+<p class="mut" style="margin:0;flex:1" data-i="ft_1_p">Subtracts transport, loading, commission, quality cuts, and wastage so you see true take-home per quintal.</p>
+<a href="#mandi" class="link-btn" data-i="cta_mandi">Compare Mandi Prices</a>
+</div>
+<div class="bento-card">
+<div class="bento-ico">🤝</div>
+<h3 data-i="ft_2_t">Collective Selling Pools</h3>
+<p class="mut" style="margin:0;flex:1" data-i="ft_2_p">Combine compatible village lots to share tempo/truck freight and negotiate stronger rates with bulk buyers.</p>
+<a href="#pool" class="link-btn" data-i="cta_pool">Explore Collective Selling</a>
+</div>
+<div class="bento-card">
+<div class="bento-ico">★</div>
+<h3 data-i="ft_3_t">Farmer-Rated Buyers</h3>
+<p class="mut" style="margin:0;flex:1" data-i="ft_3_p">Check 1–5 star ratings, weighing fairness, payment timing, and gate-cut alerts before calling or messaging.</p>
+<a href="#vendors" class="link-btn" data-i="nav_vendors">Buyers</a>
+</div>
+<div class="bento-card">
+<div class="bento-ico">✦</div>
+<h3 data-i="ft_4_t">Saathi AI &amp; Photo Check</h3>
+<p class="mut" style="margin:0;flex:1" data-i="ft_4_p">Attach crop or seed photos for sorting guidance and draft buyer messages in English, Marathi, or Hindi.</p>
+<a href="#saathi" class="link-btn" data-i="nav_ai">Saathi AI</a>
+</div>
+</div>
+
+<div class="panel" id="howItWorks">
+<div class="sub-kicker" data-i="hiw_k">How It Works</div>
+<h2 data-i="hiw_t">From headline quote to real take-home value</h2>
+<p class="mut" data-i="hiw_p">A higher mandi quote does not always mean higher income. BhavSaathi structures every selling decision into three clear steps.</p>
+<div class="pillars" style="margin-top:14px">
+<div class="panel soft pillar" style="margin-bottom:0"><h3 data-i="pil_1_t">01 · Compare</h3><p class="mut" style="margin:0" data-i="pil_1_p">Review nearby markets by crop, grade, distance, source timestamp, and daily arrivals.</p></div>
+<div class="panel soft pillar" style="margin-bottom:0"><h3 data-i="pil_2_t">02 · Calculate</h3><p class="mut" style="margin:0" data-i="pil_2_p">Adjust sale price, transport, handling, commission, and quality deductions to see net earnings.</p></div>
+<div class="panel soft pillar" style="margin-bottom:0"><h3 data-i="pil_3_t">03 · Collect</h3><p class="mut" style="margin:0" data-i="pil_3_p">Join village pooled lots to split freight costs and contact farmer-rated buyers directly.</p></div>
+</div>
+<div class="steps-grid" style="margin-top:14px">
+<div class="step-item"><div class="num-badge">01</div><div data-i="st_1">Select crop, grade, quantity, and pickup village.</div></div>
+<div class="step-item"><div class="num-badge">02</div><div data-i="st_2">Inspect mandi quotes alongside source, timestamp, and arrivals.</div></div>
+<div class="step-item"><div class="num-badge">03</div><div data-i="st_3">Enter transport, handling, commission, and quality deductions.</div></div>
+<div class="step-item"><div class="num-badge">04</div><div data-i="st_4">Compare estimated net earnings per quintal and total take-home.</div></div>
+<div class="step-item"><div class="num-badge">05</div><div data-i="st_5">Join a pooled lot to share transport and attract bulk buyers.</div></div>
+<div class="step-item"><div class="num-badge">06</div><div data-i="st_6">Connect with rated buyers and log sale slips for transparency.</div></div>
+</div>
+</div>
+
+<div class="panel">
+<div class="sub-kicker" data-i="trust_k">Trust &amp; Transparency</div>
+<h2 data-i="trust_t">Built for honest farm-gate decisions</h2>
+<div class="row" style="margin-top:12px">
+<div class="stat-card"><div class="sub-kicker" data-i="tr_1_t">Data Disclosure</div><p class="mut" style="margin:0" data-i="tr_1_p">Displayed mandi rates are clearly marked as illustrative demo estimates until connected to live AGMARKNET / e-NAM feeds.</p></div>
+<div class="stat-card"><div class="sub-kicker" data-i="tr_2_t">Editable Deductions</div><p class="mut" style="margin:0" data-i="tr_2_p">Every cost assumption—freight, commission, loading, and quality cuts—is open for you to override with local quotes.</p></div>
+<div class="stat-card"><div class="sub-kicker" data-i="tr_3_t">Farmer-Rated Buyers</div><p class="mut" style="margin:0" data-i="tr_3_p">Community reviews track fair weighing, payment speed, and gate-price honesty—no Aadhaar, OTP, or bank PINs ever requested.</p></div>
+</div>
+<p class="note" data-i="tr_note">Complements public agricultural price infrastructure (AGMARKNET &amp; e-NAM). Toll-free Kisan Call Centre: 1800-180-1551.</p>
+<div class="faq-list">
+<details class="faq-item"><summary data-i="faq_1_q">Are mandi prices live or simulated right now?</summary><p data-i="faq_1_a">Current rates are clearly labelled illustrative demo figures for Maharashtra mandis. Connect an AGMARKNET / data.gov.in feed for live daily arrivals and modal prices.</p></details>
+<details class="faq-item"><summary data-i="faq_2_q">How does BhavSaathi calculate net earnings?</summary><p data-i="faq_2_a">Net earnings = (Quantity × Sale Price) − Transport − Handling/Loading − Commission (%) − Quality/Weight Deductions (%) − Other Costs. Every field is editable.</p></details>
+<details class="faq-item"><summary data-i="faq_3_q">Does BhavSaathi charge farmers or hold funds?</summary><p data-i="faq_3_a">No farmer fee is charged and BhavSaathi never holds custody of buyer payments or asks for Aadhaar, OTP, or UPI PINs.</p></details>
+</div>
+</div>
+
+<div class="cta-banner">
+<div>
+<div class="sub-kicker" data-i="cta_k">Start Comparing Today</div>
+<h2 data-i="cta_ban_t" style="margin-bottom:4px">See what you actually take home before you load.</h2>
+<p class="mut" style="margin:0" data-i="cta_ban_p">Compare 6 mandis across 12 crops, join a pooled lot, or open Chat Support anytime.</p>
+</div>
+<div class="acts" style="margin-top:0">
+<a href="#mandi" class="btn" data-i="cta_mandi">Compare Mandi Prices</a>
+<a href="#signup" class="btn alt" data-i="nav_signup">Sign Up</a>
+<button type="button" class="btn alt" id="ctaChat" data-i="fab_chat">Chat Support</button>
+</div>
+</div>
 </section>
 
 <section id="mandi">
-<h1>Best mandi for you</h1><p class="mut" id="mIntro"></p>
-<div class="panel row"><div><label for="mCrop">Crop</label><select id="mCrop" class="crop"></select></div>
-<div><label for="mQty">Quantity (quintals)</label><input id="mQty" type="number" min="1" max="5000" value="20"></div>
-<div><label for="mSort">Sort by</label><select id="mSort"><option value="net">Highest take-home</option><option value="d">Nearest</option><option value="p">Highest headline price</option></select></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+<div style="display:flex;align-items:center;gap:12px">
+<div id="mCropIcon" class="crop-mini"></div>
+<div><div class="sub-kicker" data-i="mandi_k">Mandi Comparison &amp; Net-Earnings Calculator</div><h1 data-i="mandi_t" style="margin-bottom:4px">Best mandi for you</h1><p class="mut" id="mIntro" style="margin:0"></p></div>
+</div>
+<div class="acts" style="margin-top:0"><a href="#pool" class="btn sm alt" data-i="btn_pool_lot">Pool this lot</a><button type="button" class="btn sm" id="mAskAi" data-i="btn_ask_ai">Ask Saathi AI</button></div>
+</div>
+<div class="panel row">
+<div><label for="mCrop" data-i="lbl_crop">Crop</label><select id="mCrop" class="crop"></select></div>
+<div><label for="mGrade" data-i="lbl_grade">Grade</label><select id="mGrade"><option value="A" data-i="grade_a_short">Grade A (+8%)</option><option value="B" selected data-i="grade_b_short">Grade B (Base)</option><option value="C" data-i="grade_c_short">Grade C (−10%)</option></select></div>
+<div><label for="mQty" data-i="lbl_qty">Quantity (quintals)</label><input id="mQty" type="number" min="1" max="5000" value="20"></div>
+<div><label for="mSort" data-i="lbl_sort">Sort by</label><select id="mSort"><option value="net" data-i="sort_net">Highest net earnings</option><option value="d" data-i="sort_d">Nearest</option><option value="p" data-i="sort_p">Highest headline price</option></select></div>
+</div>
+<div class="panel">
+<div class="sub-kicker" data-i="calc_k">Net-Earnings Calculator Inputs</div>
+<div class="row">
+<div><label for="mCustomPrice" data-i="lbl_cprice">Custom sale price (₹/qtl, optional)</label><input id="mCustomPrice" type="number" min="0" max="50000" step="10" data-ip="ph_cprice" placeholder="Leave blank for mandi rate"></div>
+<div><label for="mRate" data-i="lbl_tr">Transport cost (₹/km/qtl)</label><input id="mRate" type="number" min="0" max="20" step="0.1" value="1.5"></div>
+<div><label for="mLoad" data-i="lbl_hd">Handling / loading (₹/qtl)</label><input id="mLoad" type="number" min="0" max="200" step="1" value="15"></div>
+<div><label for="mComm" data-i="lbl_cm">Commission (%)</label><input id="mComm" type="number" min="0" max="15" step="0.5" value="2"></div>
+<div><label for="mQual" data-i="lbl_ql">Quality / weight deduction (%)</label><input id="mQual" type="number" min="0" max="25" step="0.5" value="2"></div>
+<div><label for="mOther" data-i="lbl_ot">Expected wastage / other (₹ total)</label><input id="mOther" type="number" min="0" max="50000" step="50" value="0"></div>
+<div style="align-self:end"><button type="button" class="btn sm alt" id="mResetFee" style="width:100%" data-i="btn_reset_fee">Reset defaults</button></div>
+</div>
+</div>
 <div id="mList"></div>
-<p class="note">Take-home = quantity × price − transport − commission (2%) − loading charges (₹15 per quintal).</p>
+<p class="note" id="mFormula"></p>
+</section>
+
+<section id="pool">
+<div style="margin-bottom:14px">
+<div class="sub-kicker" data-i="pool_k">Collective Selling &amp; Sale Reconciliation</div>
+<h1 data-i="pool_t">Collective selling &amp; pooled lots</h1>
+<p class="mut" data-i="pool_sub">Pool compatible village lots to share transport and negotiate directly with buyers. Demo entries below are stored locally in your browser until a backend sync is connected.</p>
+</div>
+<div id="poolList"></div>
+<div class="panel">
+<h2 data-i="pool_new_t">Start a new pooled lot</h2>
+<form id="poolForm"><div class="row">
+<div><label for="pCrop" data-i="lbl_crop">Crop</label><select id="pCrop" class="crop"></select></div>
+<div><label for="pGrade" data-i="lbl_grade">Grade</label><select id="pGrade"><option value="A">Grade A</option><option value="B" selected>Grade B</option><option value="C">Grade C</option></select></div>
+<div><label for="pPickup" data-i="lbl_pickup">Pickup point (village)</label><input id="pPickup" required maxlength="50" data-ip="ph_pickup" placeholder="e.g. Paud Naka"></div>
+<div><label for="pTarget" data-i="lbl_ptarget">Target lot (quintals)</label><input id="pTarget" type="number" min="10" max="1000" value="60" required></div>
+<div><label for="pQty" data-i="lbl_pqty">Your contribution (quintals)</label><input id="pQty" type="number" min="1" max="500" value="15" required></div>
+<div><label for="pTargetMandi" data-i="lbl_pmandi">Target mandi</label><select id="pTargetMandi"></select></div>
+</div>
+<p style="margin:14px 0 0"><button class="btn sm" data-i="btn_create_pool">Create pooled lot</button></p></form>
+</div>
+
+<div class="panel">
+<h2 data-i="sale_t">Sale slip &amp; payment log (local tracker)</h2>
+<p class="mut" data-i="sale_sub">Record quoted gross value against actual weighbridge deductions to reconcile net earnings on this device.</p>
+<form id="saleForm"><div class="row">
+<div><label for="sCrop" data-i="lbl_crop">Crop</label><select id="sCrop" class="crop"></select></div>
+<div><label for="sBuyer" data-i="lbl_sbuyer">Mandi / buyer name</label><input id="sBuyer" required maxlength="60" placeholder="e.g. Shinde Agro Traders"></div>
+<div><label for="sQty" data-i="lbl_sqty">Quantity (qtl)</label><input id="sQty" type="number" min="1" max="5000" value="20" required></div>
+<div><label for="sGross" data-i="lbl_sgross">Quoted gross (₹)</label><input id="sGross" type="number" min="100" step="10" required placeholder="e.g. 52000"></div>
+<div><label for="sDed" data-i="lbl_sded">Actual deductions (₹)</label><input id="sDed" type="number" min="0" step="10" value="3000" required></div>
+<div><label for="sStatus" data-i="lbl_sstat">Payment status</label><select id="sStatus"><option value="pending" data-i="st_pend">Pending</option><option value="partial" data-i="st_part">Partial</option><option value="paid" data-i="st_paid">Paid</option></select></div>
+</div>
+<p style="margin-top:14px"><button class="btn sm" data-i="btn_log_sale">Log sale record</button></p></form>
+<div id="saleList"></div>
+</div>
 </section>
 
 <section id="vendors">
-<h1>Local vendors</h1><p class="mut">Traders and suppliers added by farmers. Rate them after you deal so others know who is fair.</p>
-<div class="panel row">
-<div><label for="fWhat">I want to</label><select id="fWhat"><option value="">See everyone</option><option value="buyer">Sell my crop (find buyers)</option><option value="seller">Buy crops or seed (find sellers)</option></select></div>
-<div><label for="fCrop">Crop</label><select id="fCrop" class="crop"><option value="">Any crop</option></select></div>
-<div><label for="fPlace">Village or district</label><input id="fPlace" placeholder="e.g. Pune, Mulshi"></div>
-<div><label for="fSort">Sort by</label><select id="fSort"><option value="r">Best rated</option><option value="n">Most reviews</option><option value="new">Newest</option></select></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+<div><div class="sub-kicker" data-i="vend_k">Buyer Connection &amp; Community Ratings</div><h1 data-i="vend_t">Buyers &amp; local vendors</h1><p class="mut" style="margin:0" data-i="vend_sub">Farmer-submitted buyers and seed sellers. Rate weighing fairness, payment timing, and pricing honesty after every deal.</p></div>
+<div class="acts" style="margin-top:0"><a href="#addBox" class="btn sm" data-i="btn_add_v">+ Add vendor</a><button type="button" class="btn sm alt" id="vAskAi" data-i="btn_ai_v">Summarize &amp; draft WhatsApp</button></div>
 </div>
+<div class="panel row">
+<div><label for="fWhat" data-i="lbl_fwant">I want to</label><select id="fWhat"><option value="" data-i="opt_all">See everyone</option><option value="buyer" data-i="opt_buyers">Sell my crop (find buyers)</option><option value="seller" data-i="opt_sellers">Buy crops or seed (find sellers)</option></select></div>
+<div><label for="fCrop" data-i="lbl_crop">Crop</label><select id="fCrop" class="crop"><option value="" data-i="opt_any_crop">Any crop</option></select></div>
+<div><label for="fPlace" data-i="lbl_fsearch">Search name, village, phone</label><input id="fPlace" data-ip="ph_fsearch" placeholder="e.g. Shinde, Mulshi, Pune"></div>
+<div><label for="fMinR" data-i="lbl_minr">Minimum rating</label><select id="fMinR"><option value="0" data-i="opt_all_r">All ratings</option><option value="4" data-i="opt_4r">4★ &amp; above</option><option value="3" data-i="opt_3r">3★ &amp; above</option></select></div>
+<div><label for="fSort" data-i="lbl_sort">Sort by</label><select id="fSort"><option value="r" data-i="sort_bestr">Best rated</option><option value="n" data-i="sort_mostn">Most reviews</option><option value="new" data-i="sort_new">Newest</option></select></div>
+</div>
+<div class="mut" id="vStats" style="margin-bottom:10px"></div>
 <div id="vList"></div>
-<div class="panel" id="addBox"><h2>Add a vendor</h2><p class="mut">Add someone you deal with so other farmers can reach them.</p>
+<div class="panel" id="addBox"><h2 data-i="add_v_t">Add a buyer or seller</h2><p class="mut" data-i="add_v_sub">List a local trader or seed supplier on this device so fellow farmers can contact and rate them.</p>
 <form id="addForm"><div class="row">
-<div><label for="vName">Vendor name</label><input id="vName" required maxlength="60"></div>
-<div><label for="vPhone">Phone number</label><input id="vPhone" type="tel" inputmode="numeric" required placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number"></div>
-<div><label for="vType">This vendor</label><select id="vType"><option value="buyer">Buys crops from farmers</option><option value="seller">Sells crops or seed</option></select></div>
-<div><label for="vCrops">Crops (comma separated)</label><input id="vCrops" placeholder="Onion, Tomato" maxlength="80"></div>
-<div><label for="vVillage">Village</label><input id="vVillage" required maxlength="40"></div>
-<div><label for="vDist">District</label><input id="vDist" required maxlength="40"></div></div>
-<p><button class="btn">Save vendor</button></p></form></div>
+<div><label for="vName" data-i="lbl_vname">Vendor name</label><input id="vName" required maxlength="60"></div>
+<div><label for="vPhone" data-i="lbl_phone">Mobile number</label><input id="vPhone" type="tel" inputmode="numeric" required placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number"></div>
+<div><label for="vType" data-i="lbl_vtype">This vendor</label><select id="vType"><option value="buyer" data-i="vt_buyer">Buys crops from farmers</option><option value="seller" data-i="vt_seller">Sells crops or seed</option></select></div>
+<div><label for="vCrops" data-i="lbl_vcrops">Crops (comma separated)</label><input id="vCrops" placeholder="Onion, Tomato, Soybean" maxlength="80"></div>
+<div><label for="vVillage" data-i="lbl_village">Village</label><input id="vVillage" required maxlength="40"></div>
+<div><label for="vDist" data-i="lbl_dist">District</label><input id="vDist" required maxlength="40"></div></div>
+<p class="acts" style="margin-top:14px;align-items:center"><button class="btn" data-i="btn_save_v">Save vendor</button><label class="check-inline"><input type="checkbox" id="vRateNow"> <span data-i="lbl_ratenow">Rate right after saving</span></label></p></form></div>
 </section>
 
 <section id="trends">
-<h1>Price trends</h1><p class="mut">Simulated 7-day prices, shown for illustration only.</p>
-<div class="panel row"><div><label for="tCrop">Crop</label><select id="tCrop" class="crop"></select></div><div><label for="tMandi">Mandi</label><select id="tMandi"></select></div></div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+<div id="tCropIcon" class="crop-mini"></div>
+<div><div class="sub-kicker" data-i="trends_k">Simulated Historical View</div><h1 data-i="trends_t" style="margin-bottom:4px">Price trends</h1><p class="mut" style="margin:0" data-i="trends_sub">Simulated 7-day illustrative trends across mandis. Not a live market feed or price forecast.</p></div>
+</div>
+<div class="panel row"><div><label for="tCrop" data-i="lbl_crop">Crop</label><select id="tCrop" class="crop"></select></div><div><label for="tMandi" data-i="lbl_mandi">Mandi</label><select id="tMandi"></select></div></div>
 <div class="panel"><div class="row" id="tSum"></div><div class="trend" id="tChart"></div></div>
-<p class="note">Prices move every day. This chart does not predict the future.</p>
+<div class="panel"><h3 data-i="trends_all_t">Illustrative rates across mandis</h3><div id="tAll" class="tgrid"></div></div>
+</section>
+
+<section id="guide">
+<div class="sub-kicker" data-i="guide_k">How It Works, Market Landscape &amp; Checklist</div>
+<h1 data-i="guide_t">Market landscape, checklist &amp; roadmap</h1><p class="mut" data-i="guide_sub">Pre-mandi verification checklist, agricultural market context, risk controls, and local data backup.</p>
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h3 data-i="chk_t">Pre-mandi selling checklist</h3><button type="button" class="btn sm alt" id="chkReset" data-i="btn_chk_rst">Reset checks</button>
+</div>
+<div id="chkList" class="chklist"></div>
+</div>
+
+<div class="panel">
+<div class="sub-kicker" data-i="mkt_k">The Market Context &amp; Unit Economics</div>
+<div class="stat-grid">
+<div class="stat-card"><big>46.1%</big><span class="mut" data-i="stat_1">of India's workforce is engaged in agriculture and allied activities</span></div>
+<div class="stat-card"><big>~1/5</big><span class="mut" data-i="stat_2">of national income comes from agriculture and allied activities</span></div>
+<div class="stat-card"><big>12.4 lakh</big><span class="mut" data-i="stat_3">Maharashtra farmers registered on e-NAM as of 30 June 2025</span></div>
+</div>
+<div class="panel soft" style="margin-bottom:0" data-i="unit_econ">
+<b>ILLUSTRATIVE UNIT ECONOMICS:</b> 10 quintals × ₹2,000/q gross = <b>₹20,000</b><br>
+<span class="mut">Less assumed costs ₹3,000 → estimated net <b>₹17,000 (₹1,700/q)</b>. Replace with actual local quotes.</span>
+</div>
+</div>
+
+<div class="panel">
+<div class="sub-kicker" data-i="land_k">Market Landscape &amp; Differentiation</div>
+<p class="mut" data-i="land_sub">Price portals answer "what is the market rate?" BhavSaathi shows "after costs, which option leaves me with more?"</p>
+<div class="tbl-wrap"><table class="ppt">
+<thead><tr><th data-i="th_plat">Platform / Category</th><th data-i="th_does">What it already does</th><th data-i="th_role">BhavSaathi's complementary role</th></tr></thead>
+<tbody>
+<tr><td><b>AGMARKNET</b></td><td>Publishes mandi price and arrival information; 4,367 mandis linked (Dec 2025).</td><td>Turn market quotes into comparable net-proceeds estimates.</td></tr>
+<tr><td><b>e-NAM</b></td><td>Digital trading, price discovery and buyer access; 1,522 mandis onboarded (Dec 2025).</td><td>Help farmers assess off-platform costs and organise pooled lots.</td></tr>
+<tr><td><b>DeHaat / Ninjacart</b></td><td>Established agri-tech models with advisory, market linkage or supply-chain services.</td><td>Focused, lightweight net comparison + group-logistics workflow.</td></tr>
+</tbody>
+</table></div>
+</div>
+
+<div class="panel">
+<div class="sub-kicker" data-i="road_k">Pilot Roadmap &amp; Risk Controls</div>
+<div class="row">
+<div><h4 data-i="road_90">Next 90 Days</h4><ul class="mut" style="padding-left:18px">
+<li><b>0–30 days:</b> Farmer discovery (25–40 farmers, 3–5 FPOs), cost taxonomy.</li>
+<li><b>31–60 days:</b> Mandi-price integration, timestamping, buyer verification.</li>
+<li><b>61–90 days:</b> 6–8 week Pune-region cluster pilot, transaction audits &amp; KPIs.</li>
+</ul></div>
+<div><h4 data-i="risk_t">Key Risks &amp; Controls</h4><ul class="mut" style="padding-left:18px">
+<li><b>Stale prices:</b> Show source, market, grade, unit &amp; timestamp; flag gaps.</li>
+<li><b>Uncertain deductions:</b> Editable inputs; reconcile with actual sale slips.</li>
+<li><b>Buyer/payment risk:</b> KYC notes, documented terms, no custody of funds.</li>
+<li><b>Digital adoption:</b> Marathi-first UI, voice/AI help &amp; assisted FPO workflows.</li>
+</ul></div>
+</div>
+<p class="note" style="margin-bottom:0">Sources: Economic Survey 2025–26 Ch. 6 (indiabudget.gov.in) · PIB / Ministry of Agriculture (30 Jun &amp; 16 Dec 2025) · data.gov.in · DeHaat &amp; Ninjacart.</p>
+</div>
+
+<div class="panel" id="sbPanel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div>
+<div class="sub-kicker" data-i="sb_k">Supabase Database &amp; Auth</div>
+<h3 data-i="sb_t" style="margin-bottom:2px">Connect your Supabase project</h3>
+</div>
+<span class="pill" id="sbStatus">Local demo mode</span>
+</div>
+<p class="mut" data-i="sb_sub" style="margin-top:6px">Connect Supabase to sync vendors, farmer ratings, pooled lots, private sale logs, and real user accounts across devices. Run <code>supabase_schema.sql</code> in your Supabase SQL Editor first.</p>
+<div class="row">
+<div><label for="sbUrl" data-i="sb_url">Supabase Project URL</label><input id="sbUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="off"></div>
+<div><label for="sbKey" data-i="sb_key">Supabase Anon / Publishable Key</label><input id="sbKey" type="password" placeholder="eyJ... or sb_publishable_..." autocomplete="off"></div>
+</div>
+<div class="acts" style="margin-top:12px">
+<button type="button" class="btn sm" id="sbSave" data-i="sb_save">Save &amp; connect</button>
+<button type="button" class="btn sm alt" id="sbSync" data-i="sb_sync">Sync data now</button>
+<button type="button" class="btn sm alt" id="sbClear" data-i="sb_clear">Disconnect</button>
+</div>
+<p class="note" style="margin-bottom:0" data-i="sb_note">Only use your public anon/publishable key here (protected by Postgres Row Level Security in supabase_schema.sql). Never paste a service_role key into browser code.</p>
+</div>
+
+<div class="row">
+<div class="panel">
+<h3 data-i="bak_t">Backup local data</h3>
+<p class="mut" data-i="bak_sub">Vendors, ratings, pooled lots, and sale records are stored on your device. Export or restore anytime.</p>
+<div class="acts">
+<button type="button" class="btn sm" id="expData" data-i="btn_exp">Download backup (.json)</button>
+<label class="btn sm alt" for="impData" style="margin:0;cursor:pointer"><span data-i="btn_imp">Restore backup</span><input id="impData" type="file" accept="application/json,.json" hidden></label>
+<button type="button" class="btn sm alt" id="rstData" data-i="btn_rst">Reset demo data</button>
+</div>
+</div>
+<div class="panel">
+<h3 data-i="sup_t">Farmer support &amp; safety</h3>
+<ul class="mut" style="padding-left:18px;margin:8px 0">
+<li><b>Kisan Call Centre (Toll-free):</b> <a href="tel:18001801551" style="color:var(--ink)">1800-180-1551</a> (6 AM – 10 PM)</li>
+<li data-i="sup_1">Always get a signed weighbridge slip (kanta parchi) before unloading.</li>
+<li data-i="sup_2">Confirm commission, hamali (loading), and payment timing on WhatsApp first.</li>
+<li data-i="sup_3">Never share Aadhaar OTP, UPI PIN, or bank password with any buyer.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="saathi">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+<div><div class="sub-kicker">Gemini Interactions API</div><h1>Saathi AI</h1><p class="mut" style="margin:0" data-i="ai_sub">Inspect crop or seed photos, compare net mandi earnings, and draft buyer messages in English, Marathi, or Hindi.</p></div>
+<button type="button" class="btn sm alt" id="aiReset" data-i="btn_new_chat">New chat</button>
+</div>
+
+<details class="panel" id="aiSettings">
+<summary style="cursor:pointer;font-weight:700"><span data-i="ai_setup">Gemini API setup</span> <span class="mut" id="aiKeyState" style="font-weight:400"></span></summary>
+<div class="row" style="margin-top:12px">
+<div><label for="aiKey" data-i="lbl_aikey">Gemini API key</label><input id="aiKey" type="password" placeholder="AIza..." autocomplete="off"></div>
+<div><label for="aiModel" data-i="lbl_aimodel">Model</label><select id="aiModel"><option value="gemini-4-hydrogen">Gemini 4 Hydrogen (balanced + vision)</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (fastest)</option></select></div>
+<div><label for="aiLang" data-i="lbl_ailang">Reply language</label><select id="aiLang"><option value="English">English</option><option value="Marathi (मराठी)">मराठी (Marathi)</option><option value="Hindi (हिन्दी)">हिन्दी (Hindi)</option></select></div>
+</div>
+<div class="acts" style="margin-top:10px">
+<button type="button" class="btn sm" id="aiSaveKey" data-i="btn_save_key">Save key</button>
+<button type="button" class="btn sm alt" id="aiClearKey" data-i="btn_clear_key">Clear key</button>
+</div>
+<p class="note" style="margin-bottom:0">Saved on this device only (<code>localStorage</code>) for local demo use. Route calls through a backend proxy before public deployment. Uses <code>v1/interactions</code>.</p>
+</details>
+
+<div class="panel">
+<div class="mut" id="aiCtx" style="margin-bottom:10px"></div>
+<div class="chips" id="aiChips">
+<button type="button" class="chip" data-q="Which mandi gives me the best net earnings for my crop and quantity, and is the extra travel worth it?" data-i="chip_1">Compare top mandis</button>
+<button type="button" class="chip" data-q="Summarize the local buyer ratings and flag any risks like gate cuts or payment delays." data-i="chip_2">Check buyer risks</button>
+<button type="button" class="chip" data-q="Draft a short, polite WhatsApp message I can send to the best-rated matching buyer about my crop." data-i="chip_3">Draft WhatsApp message</button>
+<button type="button" class="chip" data-q="What sorting, grading, and packing checks should I do before taking this crop to mandi?" data-i="chip_4">Sorting &amp; packing tips</button>
+</div>
+<div id="aiChat" class="chat" aria-live="polite"></div>
+<form id="aiForm" style="margin-top:12px">
+<div id="aiImgWrap" class="imgprev" hidden>
+<img id="aiImgPrev" alt="Attached crop photo">
+<div><strong id="aiImgName">Photo attached</strong><br><button type="button" class="btn sm alt" id="aiImgDrop" style="margin-top:6px" data-i="btn_rm_photo">Remove photo</button></div>
+</div>
+<label for="aiInput" data-i="lbl_aiinput">Ask Saathi AI</label>
+<textarea id="aiInput" rows="2" maxlength="1000" data-ip="ph_aiinput" placeholder="Ask about net earnings, crop quality, or upload a photo..."></textarea>
+<div class="acts" style="justify-content:space-between;align-items:center">
+<label class="btn sm alt" for="aiImg" style="margin:0;cursor:pointer"><span data-i="btn_add_photo">Add crop / seed photo</span><input id="aiImg" type="file" accept="image/*" capture="environment" hidden></label>
+<button class="btn" id="aiSend" data-i="btn_ask_ai">Ask Saathi AI</button>
+</div>
+</form>
+</div>
+</section>
+
+<section id="login">
+<div class="auth-shell">
+<div class="auth-card">
+<div class="sub-kicker" data-i="login_k">BhavSaathi Account</div>
+<h1 data-i="login_t">Welcome back</h1>
+<p class="mut" data-i="login_sub">Sign in to access your mandi estimates, pooled lots, and buyer watchlist.</p>
+<div id="lBanner" class="alert" data-i="login_note">Integration-ready frontend preview: No authentication backend is connected yet. Passwords are validated locally and never stored in localStorage.</div>
+<div id="lErr" class="alert err" role="alert" hidden></div>
+<div id="lOk" class="alert ok" role="status" hidden></div>
+<form id="loginForm" novalidate>
+<div style="margin-bottom:14px">
+<label for="lIdent" data-i="lbl_ident">Email or mobile number</label>
+<input id="lIdent" type="text" autocomplete="username" data-ip="ph_ident" placeholder="e.g. 9822012345 or name@example.com" required>
+</div>
+<div style="margin-bottom:6px">
+<label for="lPass" data-i="lbl_pass">Password</label>
+<div class="pw-wrap">
+<input id="lPass" type="password" autocomplete="current-password" data-ip="ph_pass" placeholder="Enter your password" required>
+<button type="button" class="pw-eye" id="lTogglePass" aria-label="Show password">Show</button>
+</div>
+</div>
+<div class="auth-row">
+<label class="check-inline"><input type="checkbox" id="lRemember"> <span data-i="lbl_rem">Remember me</span></label>
+<button type="button" class="link-btn" id="lForgot" data-i="btn_forgot">Forgot password?</button>
+</div>
+<button class="btn" id="lSubmit" style="width:100%" data-i="nav_login">Login</button>
+</form>
+<p class="mut" style="text-align:center;margin:18px 0 0"><span data-i="login_no_acc">New to BhavSaathi?</span> <a href="#signup" class="link-btn" data-i="btn_to_signup">Create an account</a></p>
+</div>
+</div>
+</section>
+
+<section id="signup">
+<div class="auth-shell">
+<div class="auth-card wide">
+<div class="sub-kicker" data-i="signup_k">Join BhavSaathi</div>
+<h1 data-i="signup_t">Create your account</h1>
+<p class="mut" data-i="signup_sub">Set up a farmer or buyer profile to compare net mandi earnings and coordinate pooled lots.</p>
+<div id="suBanner" class="alert" data-i="signup_note">Integration-ready frontend preview: Connect your Supabase project or backend API to persist accounts. Passwords are never saved to browser storage.</div>
+<div id="suErr" class="alert err" role="alert" hidden></div>
+<div id="suOk" class="alert ok" role="status" hidden></div>
+<form id="signupForm" novalidate>
+<div style="margin-bottom:14px">
+<label for="suName" data-i="lbl_fullname">Full name</label>
+<input id="suName" type="text" autocomplete="name" placeholder="e.g. Ramesh Kulkarni" required maxlength="60">
+</div>
+<div class="row" style="margin-bottom:14px">
+<div>
+<label for="suPhone" data-i="lbl_phone">Mobile number</label>
+<input id="suPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required>
+</div>
+<div>
+<label for="suEmail" data-i="lbl_email">Email address</label>
+<input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+</div>
+</div>
+<div class="row" style="margin-bottom:14px">
+<div>
+<label for="suPass" data-i="lbl_pass">Password</label>
+<div class="pw-wrap">
+<input id="suPass" type="password" autocomplete="new-password" data-ip="ph_newpass" placeholder="Minimum 8 characters" required>
+<button type="button" class="pw-eye" id="suTogglePass" aria-label="Show password">Show</button>
+</div>
+</div>
+<div>
+<label for="suPass2" data-i="lbl_pass2">Confirm password</label>
+<div class="pw-wrap">
+<input id="suPass2" type="password" autocomplete="new-password" data-ip="ph_pass2" placeholder="Re-enter password" required>
+<button type="button" class="pw-eye" id="suTogglePass2" aria-label="Show confirm password">Show</button>
+</div>
+</div>
+</div>
+<div style="margin-bottom:14px">
+<label data-i="lbl_role">Select your role</label>
+<div class="role-grid">
+<label class="role-opt"><input type="radio" name="suRole" id="suRoleFarmer" value="Farmer" checked><div><b data-i="role_farmer">Farmer</b><div class="mut" style="font-size:12px" data-i="role_farmer_d">Compare mandis, pool lots &amp; rate buyers</div></div></label>
+<label class="role-opt"><input type="radio" name="suRole" id="suRoleBuyer" value="Buyer"><div><b data-i="role_buyer">Buyer</b><div class="mut" style="font-size:12px" data-i="role_buyer_d">Discover pooled lots &amp; connect with growers</div></div></label>
+</div>
+</div>
+<div style="margin-bottom:18px">
+<label class="check-inline"><input type="checkbox" id="suTerms"> <span data-i="lbl_terms">I agree to the Terms &amp; Transparency guidelines</span></label>
+</div>
+<button class="btn" id="suSubmit" style="width:100%" data-i="btn_create_acc">Create Account</button>
+</form>
+<p class="mut" style="text-align:center;margin:18px 0 0"><span data-i="signup_has_acc">Already have an account?</span> <a href="#login" class="link-btn" data-i="nav_login">Login</a></p>
+</div>
+</div>
 </section>
 </main>
-<footer>BhavSaathi · Indicative estimates only · Vendors and ratings on this page are saved on this device only.</footer>
+
+<footer>
+<div class="ftr-in">
+<div>
+<h4>BhavSaathi · PS 04: MandiLens</h4>
+<p class="mut" data-i="ftr_desc">Farmer-focused market intelligence and collective selling. Built to compare real net earnings after transport, handling, commission, and quality deductions.</p>
+<p class="mut" style="margin-bottom:0">Solo Player: Ishant Tiwari · Demo estimates only · Complements APMC &amp; e-NAM.</p>
+</div>
+<div>
+<h4 data-i="ftr_plat">Platform</h4>
+<div class="ftr-links">
+<a href="#home" data-i="nav_home">Home</a>
+<a href="#mandi" data-i="nav_mandi">Compare Mandis</a>
+<a href="#pool" data-i="nav_pool">Collective Selling</a>
+<a href="#vendors" data-i="nav_vendors">Buyers &amp; Ratings</a>
+<a href="#trends" data-i="nav_trends">Price Trends</a>
+<a href="#guide" data-i="nav_guide">How It Works</a>
+</div>
+</div>
+<div>
+<h4 data-i="ftr_acc">Account &amp; Tools</h4>
+<div class="ftr-links">
+<a href="#login" data-i="nav_login">Login</a>
+<a href="#signup" data-i="nav_signup">Sign Up</a>
+<a href="#saathi" data-i="nav_ai">Saathi AI</a>
+<button type="button" class="link-btn" id="ftrChat" style="text-align:left;font-size:13px" data-i="fab_chat">Chat Support</button>
+<a href="tel:18001801551">Kisan Helpline: 1800-180-1551</a>
+</div>
+</div>
+</div>
+</footer>
 
 <dialog id="dlg"><form method="dialog" id="rateForm"><h2 id="rTitle">Rate vendor</h2>
 <div class="rs" id="rs" role="radiogroup" aria-label="Rating"></div>
-<label for="rName">Your name (optional)</label><input id="rName" maxlength="30">
-<label for="rText" style="margin-top:10px">How did the deal go?</label><textarea id="rText" rows="3" maxlength="200" placeholder="Fair weighing? Paid on time?"></textarea>
-<p style="display:flex;gap:8px;margin-bottom:0"><button class="btn" id="rSave" value="x">Submit rating</button><button class="btn alt" value="c" formnovalidate>Cancel</button></p></form></dialog>
+<div class="mut" id="rHint" style="margin-bottom:10px" data-i="r_hint">Tap stars from 1 (Poor) to 5 (Very fair)</div>
+<label for="rCrop" data-i="r_crop">Crop / item dealt</label><select id="rCrop" class="crop" style="margin-bottom:10px"><option value="" data-i="r_general">General / Other</option></select>
+<label data-i="r_tags">What stood out? (tap all that apply)</label>
+<div class="chips" id="rTags" style="margin-top:4px">
+<button type="button" class="chip" data-tag="Fair weighing" data-i="tag_weigh">Fair weighing</button>
+<button type="button" class="chip" data-tag="Paid on time" data-i="tag_pay">Paid on time</button>
+<button type="button" class="chip" data-tag="Good rate" data-i="tag_rate">Good rate</button>
+<button type="button" class="chip" data-tag="Quality seed" data-i="tag_seed">Quality seed</button>
+<button type="button" class="chip" data-tag="Gate price cut" data-i="tag_cut">Gate price cut</button>
+<button type="button" class="chip" data-tag="Payment delayed" data-i="tag_delay">Payment delayed</button>
+</div>
+<label for="rName" data-i="r_name">Your name (optional)</label><input id="rName" maxlength="30" placeholder="e.g. Ramesh">
+<label for="rText" style="margin-top:10px" data-i="r_text">How did the deal go?</label><textarea id="rText" rows="3" maxlength="250" data-ip="ph_rtext" placeholder="Fair weighing? Paid on time? Any gate deductions?"></textarea>
+<p style="display:flex;gap:8px;margin-bottom:0"><button class="btn" id="rSave" value="x" data-i="btn_rsubmit">Submit rating</button><button class="btn alt" value="c" formnovalidate data-i="btn_cancel">Cancel</button></p></form></dialog>
 <div id="toast" role="status"></div>
+
+<button type="button" id="chatFab" class="chat-fab" aria-controls="sideChat" aria-expanded="false"><span>💬</span><span data-i="fab_chat">Chat Support</span></button>
+<div id="sideChatBg" class="side-chat-bg" hidden></div>
+<aside id="sideChat" class="side-chat" aria-label="Chat Support" aria-hidden="true">
+<div class="sc-head">
+<div>
+<div style="font-weight:700;color:var(--beige)" data-i="sc_title">BhavSaathi Support</div>
+<div class="mut" style="font-size:12px" id="scMode" data-i="sc_sub">Instant guide + live context</div>
+</div>
+<div style="display:flex;gap:6px;align-items:center">
+<a href="#saathi" class="btn sm alt" id="scFullAi" data-i="sc_full">Full AI</a>
+<button type="button" class="btn sm alt" id="scClose" aria-label="Close chat">✕</button>
+</div>
+</div>
+<div class="sc-chips" id="scChips">
+<button type="button" class="chip" data-sc="mandi" data-i="sc_q1">Best mandi?</button>
+<button type="button" class="chip" data-sc="pool" data-i="sc_q2">How pooling works?</button>
+<button type="button" class="chip" data-sc="rate" data-i="sc_q3">How to rate buyer?</button>
+<button type="button" class="chip" data-sc="help" data-i="sc_q4">Helpline &amp; safety</button>
+</div>
+<div id="scBody" class="sc-body" aria-live="polite"></div>
+<div class="sc-foot">
+<form id="scForm" class="sc-form">
+<input id="scInput" type="text" maxlength="400" data-ip="ph_sc" placeholder="Ask support or mandi question...">
+<button class="btn sm" id="scSend" data-i="sc_send">Send</button>
+</form>
+</div>
+</aside>
 
 <script src="app.js"></script>
 </body>
