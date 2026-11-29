@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BhavSaathi — Sell, buy and rate vendors</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="logo">Bhav<b>Saathi</b></div>
+<nav id="nav"><a href="#home">Home</a><a href="#mandi">Best mandi</a><a href="#vendors">Vendors</a><a href="#trends">Price trends</a></nav></header>
+<main>
+
+<section id="home">
+<div class="hero"><h1>Sell for more. Buy from people you can trust.</h1><p>Compare what you actually take home at each mandi, then call a local vendor that other farmers have already rated.</p></div>
+<h2>What do you want to do today?</h2>
+<div class="choice">
+<button class="opt" id="optSell"><h3>🌾 Sell my crop</h3><span>See which mandi pays the most after transport and fees, and find buyers near you.</span></button>
+<button class="opt" id="optBuy"><h3>🧺 Buy crops or seed</h3><span>Find vendors in your area who sell, with ratings from other farmers.</span></button>
+</div>
+<div class="panel"><h3>Quick start</h3>
+<form id="quick" class="row"><div><label for="qCrop">Crop</label><select id="qCrop" class="crop"></select></div>
+<div><label for="qQty">Quantity (quintals)</label><input id="qQty" type="number" min="1" max="5000" value="20" required></div>
+<div><label for="qPlace">Your village or district</label><input id="qPlace" value="Mulshi" required></div>
+<div style="align-self:end"><button class="btn" style="width:100%" id="qGo">Continue</button></div></form></div>
+<p class="note">Prices on this site are simulated for demonstration. Confirm real prices and charges before you sell. We never ask for Aadhaar or bank details.</p>
+</section>
+
+<section id="mandi">
+<h1>Best mandi for you</h1><p class="mut" id="mIntro"></p>
+<div class="panel row"><div><label for="mCrop">Crop</label><select id="mCrop" class="crop"></select></div>
+<div><label for="mQty">Quantity (quintals)</label><input id="mQty" type="number" min="1" max="5000" value="20"></div>
+<div><label for="mSort">Sort by</label><select id="mSort"><option value="net">Highest take-home</option><option value="d">Nearest</option><option value="p">Highest headline price</option></select></div></div>
+<div id="mList"></div>
+<p class="note">Take-home = quantity × price − transport − commission (2%) − loading charges (₹15 per quintal).</p>
+</section>
+
+<section id="vendors">
+<h1>Local vendors</h1><p class="mut">Traders and suppliers added by farmers. Rate them after you deal so others know who is fair.</p>
+<div class="panel row">
+<div><label for="fWhat">I want to</label><select id="fWhat"><option value="">See everyone</option><option value="buyer">Sell my crop (find buyers)</option><option value="seller">Buy crops or seed (find sellers)</option></select></div>
+<div><label for="fCrop">Crop</label><select id="fCrop" class="crop"><option value="">Any crop</option></select></div>
+<div><label for="fPlace">Village or district</label><input id="fPlace" placeholder="e.g. Pune, Mulshi"></div>
+<div><label for="fSort">Sort by</label><select id="fSort"><option value="r">Best rated</option><option value="n">Most reviews</option><option value="new">Newest</option></select></div>
+</div>
+<div id="vList"></div>
+<div class="panel" id="addBox"><h2>Add a vendor</h2><p class="mut">Add someone you deal with so other farmers can reach them.</p>
+<form id="addForm"><div class="row">
+<div><label for="vName">Vendor name</label><input id="vName" required maxlength="60"></div>
+<div><label for="vPhone">Phone number</label><input id="vPhone" type="tel" inputmode="numeric" required placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number"></div>
+<div><label for="vType">This vendor</label><select id="vType"><option value="buyer">Buys crops from farmers</option><option value="seller">Sells crops or seed</option></select></div>
+<div><label for="vCrops">Crops (comma separated)</label><input id="vCrops" placeholder="Onion, Tomato" maxlength="80"></div>
+<div><label for="vVillage">Village</label><input id="vVillage" required maxlength="40"></div>
+<div><label for="vDist">District</label><input id="vDist" required maxlength="40"></div></div>
+<p><button class="btn">Save vendor</button></p></form></div>
+</section>
+
+<section id="trends">
+<h1>Price trends</h1><p class="mut">Simulated 7-day prices, shown for illustration only.</p>
+<div class="panel row"><div><label for="tCrop">Crop</label><select id="tCrop" class="crop"></select></div><div><label for="tMandi">Mandi</label><select id="tMandi"></select></div></div>
+<div class="panel"><div class="row" id="tSum"></div><div class="trend" id="tChart"></div></div>
+<p class="note">Prices move every day. This chart does not predict the future.</p>
+</section>
+</main>
+<footer>BhavSaathi · Indicative estimates only · Vendors and ratings on this page are saved on this device only.</footer>
+
+<dialog id="dlg"><form method="dialog" id="rateForm"><h2 id="rTitle">Rate vendor</h2>
+<div class="rs" id="rs" role="radiogroup" aria-label="Rating"></div>
+<label for="rName">Your name (optional)</label><input id="rName" maxlength="30">
+<label for="rText" style="margin-top:10px">How did the deal go?</label><textarea id="rText" rows="3" maxlength="200" placeholder="Fair weighing? Paid on time?"></textarea>
+<p style="display:flex;gap:8px;margin-bottom:0"><button class="btn" id="rSave" value="x">Submit rating</button><button class="btn alt" value="c" formnovalidate>Cancel</button></p></form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

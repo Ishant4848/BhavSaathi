@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BhavSaathi — Sell, buy and rate vendors</title>
+<style>
+:root{--bg:#f6f3ea;--card:#fffdf7;--ink:#22281f;--mut:#677062;--line:#ddd8c6;--g:#2f5d3a;--gd:#1f3f27;--sun:#e0a82e;--soft:#e9efdf;--red:#a23b2a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171b14;--card:#20261b;--ink:#ece9dc;--mut:#a3ab9a;--line:#374030;--g:#7fb48a;--gd:#a9d4b1;--soft:#2a3323;--red:#e48a78;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171b14;--card:#20261b;--ink:#ece9dc;--mut:#a3ab9a;--line:#374030;--g:#7fb48a;--gd:#a9d4b1;--soft:#2a3323;--red:#e48a78;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Mukta","Noto Sans Devanagari",Georgia,serif}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;line-height:1.15;margin:0 0 .4em}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--gd);color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 20px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--gd);z-index:6}
+.logo{font:700 22px Georgia,serif;margin-right:auto}.logo b{color:var(--sun)}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#e5ecd8;text-decoration:none;padding:7px 13px;border-radius:20px;font-size:15px}nav a.on,nav a:hover{background:#ffffff22;color:#fff}
+main{max-width:1020px;margin:0 auto;padding:22px 18px 60px}section{display:none}section.on{display:block}
+.hero{background:var(--g);color:#fff;border-radius:14px;padding:34px 28px;margin-bottom:20px}.hero h1{font-size:clamp(30px,5vw,46px)}.hero p{max-width:520px;opacity:.92}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.opt{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:20px;display:block}.opt:hover,.opt:focus-visible{border-color:var(--g)}.opt.on{border-color:var(--g);background:var(--soft)}.opt h3{font-size:22px}.opt span{color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:600 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+:root[data-theme="dark"] .btn{color:#10160d}.btn.alt{background:transparent;color:var(--g);border:2px solid var(--g)}.btn.sm{padding:7px 12px;font-size:14px}
+.mut{color:var(--mut);font-size:14px}.note{font-size:13px;color:var(--mut);border-left:3px solid var(--sun);padding:6px 12px;margin:14px 0}
+.mandi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.mandi.best{border:2px solid var(--g)}
+.tag{background:var(--sun);color:#2b2000;font-size:12px;font-weight:700;padding:2px 9px;border-radius:12px;margin-left:6px}
+.net{font:700 26px Georgia,serif;color:var(--g);text-align:right}
+.bar{height:10px;background:var(--soft);border-radius:5px;margin-top:6px;overflow:hidden;grid-column:1/-1}.bar i{display:block;height:100%;background:var(--g)}
+.costs{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.vend{display:grid;grid-template-columns:1fr auto;gap:10px}.vend h3{margin:0}
+.stars{color:var(--sun);letter-spacing:2px;font-size:18px}.stars.e{color:var(--line)}
+.pill{display:inline-block;background:var(--soft);border-radius:12px;padding:2px 10px;font-size:13px;margin:2px 4px 2px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.rev{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:14px}
+.trend{display:flex;align-items:flex-end;gap:10px;height:190px;border-bottom:1px solid var(--line);padding-top:10px}.trend div{flex:1;text-align:center;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.trend i{display:block;background:var(--g);border-radius:4px 4px 0 0;margin:3px auto 0;width:min(40px,80%)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:440px;width:92%}dialog::backdrop{background:#0008}
+.rs button{all:unset;cursor:pointer;font-size:34px;color:var(--line);padding:0 3px}.rs button.on{color:var(--sun)}.rs button:focus-visible{outline:3px solid var(--sun)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gd);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:20}#toast.s{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:20px}
+@media(max-width:620px){.choice{grid-template-columns:1fr}.vend,.mandi{grid-template-columns:1fr}.net{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="logo">Bhav<b>Saathi</b></div>
+<nav id="nav"><a href="#home">Home</a><a href="#mandi">Best mandi</a><a href="#vendors">Vendors</a><a href="#trends">Price trends</a></nav></header>
+<main>
+
+<section id="home">
+<div class="hero"><h1>Sell for more. Buy from people you can trust.</h1><p>Compare what you actually take home at each mandi, then call a local vendor that other farmers have already rated.</p></div>
+<h2>What do you want to do today?</h2>
+<div class="choice">
+<button class="opt" id="optSell"><h3>🌾 Sell my crop</h3><span>See which mandi pays the most after transport and fees, and find buyers near you.</span></button>
+<button class="opt" id="optBuy"><h3>🧺 Buy crops or seed</h3><span>Find vendors in your area who sell, with ratings from other farmers.</span></button>
+</div>
+<div class="panel"><h3>Quick start</h3>
+<form id="quick" class="row"><div><label for="qCrop">Crop</label><select id="qCrop" class="crop"></select></div>
+<div><label for="qQty">Quantity (quintals)</label><input id="qQty" type="number" min="1" max="5000" value="20" required></div>
+<div><label for="qPlace">Your village or district</label><input id="qPlace" value="Mulshi" required></div>
+<div style="align-self:end"><button class="btn" style="width:100%" id="qGo">Continue</button></div></form></div>
+<p class="note">Prices on this site are simulated for demonstration. Confirm real prices and charges before you sell. We never ask for Aadhaar or bank details.</p>
+</section>
+
+<section id="mandi">
+<h1>Best mandi for you</h1><p class="mut" id="mIntro"></p>
+<div class="panel row"><div><label for="mCrop">Crop</label><select id="mCrop" class="crop"></select></div>
+<div><label for="mQty">Quantity (quintals)</label><input id="mQty" type="number" min="1" max="5000" value="20"></div>
+<div><label for="mSort">Sort by</label><select id="mSort"><option value="net">Highest take-home</option><option value="d">Nearest</option><option value="p">Highest headline price</option></select></div></div>
+<div id="mList"></div>
+<p class="note">Take-home = quantity × price − transport − commission (2%) − loading charges (₹15 per quintal).</p>
+</section>
+
+<section id="vendors">
+<h1>Local vendors</h1><p class="mut">Traders and suppliers added by farmers. Rate them after you deal so others know who is fair.</p>
+<div class="panel row">
+<div><label for="fWhat">I want to</label><select id="fWhat"><option value="">See everyone</option><option value="buyer">Sell my crop (find buyers)</option><option value="seller">Buy crops or seed (find sellers)</option></select></div>
+<div><label for="fCrop">Crop</label><select id="fCrop" class="crop"><option value="">Any crop</option></select></div>
+<div><label for="fPlace">Village or district</label><input id="fPlace" placeholder="e.g. Pune, Mulshi"></div>
+<div><label for="fSort">Sort by</label><select id="fSort"><option value="r">Best rated</option><option value="n">Most reviews</option><option value="new">Newest</option></select></div>
+</div>
+<div id="vList"></div>
+<div class="panel" id="addBox"><h2>Add a vendor</h2><p class="mut">Add someone you deal with so other farmers can reach them.</p>
+<form id="addForm"><div class="row">
+<div><label for="vName">Vendor name</label><input id="vName" required maxlength="60"></div>
+<div><label for="vPhone">Phone number</label><input id="vPhone" type="tel" inputmode="numeric" required placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number"></div>
+<div><label for="vType">This vendor</label><select id="vType"><option value="buyer">Buys crops from farmers</option><option value="seller">Sells crops or seed</option></select></div>
+<div><label for="vCrops">Crops (comma separated)</label><input id="vCrops" placeholder="Onion, Tomato" maxlength="80"></div>
+<div><label for="vVillage">Village</label><input id="vVillage" required maxlength="40"></div>
+<div><label for="vDist">District</label><input id="vDist" required maxlength="40"></div></div>
+<p><button class="btn">Save vendor</button></p></form></div>
+</section>
+
+<section id="trends">
+<h1>Price trends</h1><p class="mut">Simulated 7-day prices, shown for illustration only.</p>
+<div class="panel row"><div><label for="tCrop">Crop</label><select id="tCrop" class="crop"></select></div><div><label for="tMandi">Mandi</label><select id="tMandi"></select></div></div>
+<div class="panel"><div class="row" id="tSum"></div><div class="trend" id="tChart"></div></div>
+<p class="note">Prices move every day. This chart does not predict the future.</p>
+</section>
+</main>
+<footer>BhavSaathi · Indicative estimates only · Vendors and ratings on this page are saved on this device only.</footer>
+
+<dialog id="dlg"><form method="dialog" id="rateForm"><h2 id="rTitle">Rate vendor</h2>
+<div class="rs" id="rs" role="radiogroup" aria-label="Rating"></div>
+<label for="rName">Your name (optional)</label><input id="rName" maxlength="30">
+<label for="rText" style="margin-top:10px">How did the deal go?</label><textarea id="rText" rows="3" maxlength="200" placeholder="Fair weighing? Paid on time?"></textarea>
+<p style="display:flex;gap:8px;margin-bottom:0"><button class="btn" id="rSave" value="x">Submit rating</button><button class="btn alt" value="c" formnovalidate>Cancel</button></p></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var CROPS={onion:'Onion (Kanda)',tomato:'Tomato',soybean:'Soybean',wheat:'Wheat',grapes:'Grapes'};
+var MANDIS=[{n:'Pune Market Yard',d:38,m:{onion:2600,tomato:1800,soybean:4700,wheat:2450,grapes:6200}},{n:'Moshi Market',d:22,m:{onion:2450,tomato:1650,soybean:4600,wheat:2380,grapes:5900}},{n:'Talegaon Market',d:30,m:{onion:2520,tomato:1720,soybean:4640,wheat:2410,grapes:6000}},{n:'Chakan Market',d:41,m:{onion:2580,tomato:1850,soybean:4720,wheat:2440,grapes:6150}},{n:'Mumbai APMC (Vashi)',d:125,m:{onion:2900,tomato:2150,soybean:4850,wheat:2560,grapes:6800}},{n:'Nashik Lasalgaon',d:210,m:{onion:3050,tomato:1900,soybean:4780,wheat:2500,grapes:6500}}];
+var inr=function(n){return '₹'+Math.round(n).toLocaleString('en-IN')};
+var save=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=function(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+function toast(t){var e=$('#toast');e.textContent=t;e.className='s';setTimeout(function(){e.className=''},2400)}
+
+// crop + mandi selects
+$$('.crop').forEach(function(s){Object.keys(CROPS).forEach(function(k){s.add(new Option(CROPS[k],k))})});
+$('#tMandi').innerHTML=MANDIS.map(function(m){return '<option>'+m.n+'</option>'}).join('');
+
+// routing (hash)
+function route(){var h=location.hash.slice(1);if(!$('#'+h)||!$('section#'+h))h='home';$$('section').forEach(function(s){s.className=s.id===h?'on':''});$$('#nav a').forEach(function(a){a.className=a.getAttribute('href')==='#'+h?'on':''});if(h==='mandi')renderMandi();if(h==='vendors')renderVendors();if(h==='trends')renderTrend();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+// home
+var intent=load('intent','sell');
+function setIntent(i){intent=i;save('intent',i);$('#optSell').className='opt'+(i==='sell'?' on':'');$('#optBuy').className='opt'+(i==='buy'?' on':'')}
+$('#optSell').onclick=function(){setIntent('sell');$('#quick').scrollIntoView({behavior:'smooth'})};
+$('#optBuy').onclick=function(){setIntent('buy');$('#quick').scrollIntoView({behavior:'smooth'})};
+$('#quick').onsubmit=function(e){e.preventDefault();var c=$('#qCrop').value,q=+$('#qQty').value,p=$('#qPlace').value.trim();$('#mCrop').value=c;$('#mQty').value=q;$('#fCrop').value=c;$('#fPlace').value=p;$('#fWhat').value=intent==='sell'?'buyer':'seller';save('place',p);location.hash=intent==='sell'?'mandi':'vendors';route()};
+$('#qPlace').value=load('place','Mulshi');setIntent(intent);
+
+// mandi
+function calc(m,c,q){var g=m.m[c]*q,t=m.d*q*1.5,cm=g*.02,h=15*q;return{n:m.n,d:m.d,p:m.m[c],g:g,t:t,cm:cm,h:h,net:g-t-cm-h}}
+function renderMandi(){var c=$('#mCrop').value,q=Math.max(1,+$('#mQty').value||1),s=$('#mSort').value;var r=MANDIS.map(function(m){return calc(m,c,q)});var best=r.slice().sort(function(a,b){return b.net-a.net})[0];r.sort(function(a,b){return s==='d'?a.d-b.d:s==='p'?b.p-a.p:b.net-a.net});var mx=Math.max.apply(null,r.map(function(x){return x.net}));
+$('#mIntro').textContent=q+' quintals of '+CROPS[c]+' — ranked by what you take home.';
+$('#mList').innerHTML=r.map(function(x){var b=x===best||x.n===best.n;return '<div class="panel mandi'+(b?' best':'')+'"><div><h3>'+esc(x.n)+(b?'<span class="tag">Best take-home</span>':'')+'</h3><span class="mut">'+x.d+' km away · headline '+inr(x.p)+' per quintal</span></div><div class="net">'+inr(x.net)+'</div><div class="bar"><i style="width:'+Math.max(4,x.net/mx*100)+'%"></i></div><div class="costs"><span>Gross '+inr(x.g)+'</span><span>Transport −'+inr(x.t)+'</span><span>Commission −'+inr(x.cm)+'</span><span>Loading −'+inr(x.h)+'</span></div></div>'}).join('');
+var diff=best.net-calc(MANDIS.slice().sort(function(a,b){return a.d-b.d})[0],c,q).net;$('#mList').insertAdjacentHTML('beforeend',diff>0?'<div class="panel" style="background:var(--soft)">Choosing <b>'+esc(best.n)+'</b> over the nearest mandi could add about <b>'+inr(diff)+'</b>. <a href="#vendors" style="color:var(--g)">Find buyers near you →</a></div>':'')}
+['#mCrop','#mQty','#mSort'].forEach(function(s){$(s).oninput=renderMandi});
+
+// trends
+function renderTrend(){var c=$('#tCrop').value,m=MANDIS.filter(function(x){return x.n===$('#tMandi').value})[0],b=m.m[c],seed=c.length*7+m.d,pr=[];for(var i=0;i<7;i++)pr.push(Math.round(b*(1+Math.sin(seed+i*1.3)*.04+(i-3)*.004)));var mn=Math.min.apply(null,pr),mx=Math.max.apply(null,pr),days=['6d ago','5d','4d','3d','2d','Yest.','Today'];
+$('#tSum').innerHTML=[['Today',pr[6]],['7-day high',mx],['7-day low',mn],['Change vs 7d ago',pr[6]-pr[0]]].map(function(x){return '<div><span class="mut">'+x[0]+'</span><br><b style="font-size:20px">'+(x[0].indexOf('Change')>-1&&x[1]>0?'+':'')+inr(x[1])+'</b></div>'}).join('');
+$('#tChart').innerHTML=pr.map(function(p,i){return '<div>'+p+'<i style="height:'+(25+(p-mn)/Math.max(1,mx-mn)*60)+'%"></i><span class="mut">'+days[i]+'</span></div>'}).join('')}
+$('#tCrop').oninput=$('#tMandi').oninput=renderTrend;
+
+// vendors
+var vendors=load('vendors',null);
+if(!vendors){vendors=[
+{id:1,name:'Shinde Agro Traders',phone:'9822012345',type:'buyer',crops:'Onion, Tomato',village:'Paud',dist:'Pune',t:1,rt:[{s:5,c:'Weighed fairly and paid the same day.',by:'Ramesh'},{s:4,c:'Good rate, small delay once.',by:'Sunita'}]},
+{id:2,name:'Jadhav Soybean Centre',phone:'9890098765',type:'buyer',crops:'Soybean, Wheat',village:'Mulshi',dist:'Pune',t:2,rt:[{s:4,c:'Honest moisture check.',by:'Anil'}]},
+{id:3,name:'Green Valley Seeds',phone:'9765543210',type:'seller',crops:'Tomato, Onion',village:'Talegaon',dist:'Pune',t:3,rt:[{s:5,c:'Seed germinated well.',by:'Vikas'},{s:5,c:'Fair price, genuine packs.',by:''},{s:3,c:'Stock was short in June.',by:'Meena'}]},
+{id:4,name:'Patil Fruit Company',phone:'9420011223',type:'buyer',crops:'Grapes',village:'Chakan',dist:'Pune',t:4,rt:[{s:2,c:'Cut rate at the gate after loading.',by:'Dinesh'}]}];save('vendors',vendors)}
+var avg=function(v){return v.rt.length?v.rt.reduce(function(a,r){return a+r.s},0)/v.rt.length:0};
+var starStr=function(n){var f=Math.round(n);return '<span class="stars" aria-hidden="true">'+'★'.repeat(f)+'<span class="e">'+'★'.repeat(5-f)+'</span></span>'};
+function renderVendors(){var w=$('#fWhat').value,c=$('#fCrop').value,p=$('#fPlace').value.trim().toLowerCase(),s=$('#fSort').value;
+var l=vendors.filter(function(v){return(!w||v.type===w)&&(!c||v.crops.toLowerCase().indexOf(CROPS[c].split(' ')[0].toLowerCase())>-1)&&(!p||(v.village+' '+v.dist).toLowerCase().indexOf(p)>-1)});
+l.sort(function(a,b){return s==='n'?b.rt.length-a.rt.length:s==='new'?b.t-a.t:avg(b)-avg(a)});
+$('#vList').innerHTML=l.length?l.map(function(v){var a=avg(v),last=v.rt.slice(-2).reverse();return '<div class="panel"><div class="vend"><div><h3>'+esc(v.name)+'</h3><span class="pill">'+(v.type==='buyer'?'Buys crops':'Sells crops/seed')+'</span>'+v.crops.split(',').map(function(x){return x.trim()?'<span class="pill">'+esc(x.trim())+'</span>':''}).join('')+'<div class="mut">'+esc(v.village)+', '+esc(v.dist)+'</div></div><div style="text-align:right">'+(v.rt.length?starStr(a)+'<div class="mut"><b>'+a.toFixed(1)+'</b> from '+v.rt.length+' farmer'+(v.rt.length>1?'s':'')+'</div>':'<div class="mut">No ratings yet</div>')+'</div></div><div class="acts"><a class="btn sm" href="tel:+91'+esc(v.phone)+'">📞 Call '+esc(v.phone)+'</a><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/91'+esc(v.phone)+'">WhatsApp</a><button class="btn sm alt" data-rate="'+v.id+'">Rate this vendor</button></div>'+last.map(function(r){return '<div class="rev">'+starStr(r.s)+' <b>'+esc(r.by||'A farmer')+'</b>'+(r.c?' — '+esc(r.c):'')+'</div>'}).join('')+'</div>'}).join(''):'<div class="panel mut">No vendors match yet. Add one below so others can find them.</div>';
+$$('[data-rate]').forEach(function(b){b.onclick=function(){openRate(+b.dataset.rate)}})}
+['#fWhat','#fCrop','#fPlace','#fSort'].forEach(function(s){$(s).oninput=renderVendors});
+$('#addForm').onsubmit=function(e){e.preventDefault();var ph=$('#vPhone').value.replace(/\D/g,'').slice(-10);if(!/^[6-9]\d{9}$/.test(ph)){toast('Enter a valid 10-digit mobile number');return}
+if(vendors.some(function(v){return v.phone===ph})){toast('This number is already listed');return}
+vendors.push({id:Date.now(),name:$('#vName').value.trim(),phone:ph,type:$('#vType').value,crops:$('#vCrops').value.trim(),village:$('#vVillage').value.trim(),dist:$('#vDist').value.trim(),t:Date.now(),rt:[]});save('vendors',vendors);e.target.reset();$('#fWhat').value='';$('#fCrop').value='';$('#fPlace').value='';renderVendors();toast('Vendor saved. Rate them after your first deal.')};
+
+// rating
+var rid=0,rv=0;
+function drawStars(){$('#rs').innerHTML=[1,2,3,4,5].map(function(i){return '<button type="button" role="radio" aria-checked="'+(rv===i)+'" aria-label="'+i+' star'+(i>1?'s':'')+'" class="'+(i<=rv?'on':'')+'" data-v="'+i+'">★</button>'}).join('');$$('#rs button').forEach(function(b){b.onclick=function(){rv=+b.dataset.v;drawStars()}})}
+function openRate(id){rid=id;rv=0;var v=vendors.filter(function(x){return x.id===id})[0];$('#rTitle').textContent='Rate '+v.name;$('#rText').value='';drawStars();$('#dlg').showModal()}
+$('#rSave').onclick=function(e){if(!rv){e.preventDefault();toast('Tap the stars to choose a rating');return}
+var v=vendors.filter(function(x){return x.id===rid})[0];v.rt.push({s:rv,c:$('#rText').value.trim(),by:$('#rName').value.trim()});save('vendors',vendors);renderVendors();toast('Thanks. Your rating is saved.')};
+
+route();
+</script>
+</body>
+</html>
