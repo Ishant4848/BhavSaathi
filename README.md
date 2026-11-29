@@ -1,5 +1,4 @@
 # BhavSaathi
-# BhavSaathi
 
 BhavSaathi helps Indian farmers do two things:
 
